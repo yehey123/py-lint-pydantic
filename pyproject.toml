@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "py-lint-pydantic"
+version = "0.1.0"
+description = "Pydantic v2 hygiene and boundary rules plugin for py-lint"
+requires-python = ">=3.11"
+dependencies = ["py-lint>=0.1.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+
+[project.entry-points."py_lint.plugins"]
+pydantic = "py_lint_pydantic:PydanticPlugin"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "ANN0", "ANN2", "PTH", "UP031", "UP032", "PGH003", "PT009", "PT027", "S108", "B", "SIM", "ASYNC", "DTZ", "PERF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "ANN001", "ANN201"]
+
+[tool.mypy]
+strict = true
+warn_unused_configs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
