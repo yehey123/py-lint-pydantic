@@ -38,3 +38,4 @@ testpaths = ["tests"]
 [tool.py-lint]
 layout = "src"
 strict_types = true
+size_limits = true
