@@ -8,10 +8,16 @@ from pathlib import Path
 from py_lint.config import Config, matches_any_glob
 from py_lint.models import Finding, Severity
 
-_PYDANTIC_BASES = frozenset({"BaseModel", "BaseSettings"})
-_V1_DECORATORS = frozenset({"validator", "root_validator"})
-_V1_METHODS = frozenset({"parse_obj", "parse_raw", "from_orm"})
-_SECRET_FIELD_TOKENS = ("api_key", "secret", "private_key", "client_secret", "access_token")
+_PYDANTIC_BASES: frozenset[str] = frozenset({"BaseModel", "BaseSettings"})
+_V1_DECORATORS: frozenset[str] = frozenset({"validator", "root_validator"})
+_V1_METHODS: frozenset[str] = frozenset({"parse_obj", "parse_raw", "from_orm"})
+_SECRET_FIELD_TOKENS: tuple[str, ...] = (
+    "api_key",
+    "secret",
+    "private_key",
+    "client_secret",
+    "access_token",
+)
 
 
 def _base_name(expr: ast.expr) -> str | None:
@@ -42,7 +48,7 @@ def _imports_pydantic(tree: ast.Module) -> bool:
 
 
 def _decorator_name(dec: ast.expr) -> str | None:
-    target = dec.func if isinstance(dec, ast.Call) else dec
+    target: ast.expr = dec.func if isinstance(dec, ast.Call) else dec
     return _base_name(target)
 
 
@@ -70,7 +76,7 @@ def _check_class_pyd001(path: Path, cls: ast.ClassDef, severity: Severity) -> li
             )
         elif isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
             for dec in stmt.decorator_list:
-                dec_name = _decorator_name(dec)
+                dec_name: str | None = _decorator_name(dec)
                 if dec_name in _V1_DECORATORS:
                     findings.append(
                         Finding(
@@ -119,7 +125,7 @@ def _check_class_fields(
     for stmt in cls.body:
         if not (isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name)):
             continue
-        field_name = stmt.target.id
+        field_name: str = stmt.target.id
         if (
             sev_002 is not None
             and any(tok in field_name.lower() for tok in _SECRET_FIELD_TOKENS)
@@ -195,17 +201,17 @@ def check_file(path: Path, source: str, tree: ast.Module, config: Config) -> lis
         return []
 
     findings: list[Finding] = []
-    sev_001 = config.severity_for("PYD001")
-    sev_002 = config.severity_for("PYD002")
-    sev_003 = config.severity_for("PYD003")
-    sev_004 = config.severity_for("PYD004")
-    sev_005 = config.severity_for("PYD005")
-    sev_006 = config.severity_for("PYD006")
+    sev_001: Severity | None = config.severity_for("PYD001")
+    sev_002: Severity | None = config.severity_for("PYD002")
+    sev_003: Severity | None = config.severity_for("PYD003")
+    sev_004: Severity | None = config.severity_for("PYD004")
+    sev_005: Severity | None = config.severity_for("PYD005")
+    sev_006: Severity | None = config.severity_for("PYD006")
 
     if sev_001 is not None:
         findings.extend(_check_v1_calls(path, tree, sev_001))
 
-    in_service = matches_any_glob(path, config.service_globs)
+    in_service: bool = matches_any_glob(path, config.service_globs)
     for node in ast.walk(tree):
         if not isinstance(node, ast.ClassDef) or not _is_pydantic_class(node):
             continue

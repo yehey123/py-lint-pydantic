@@ -37,3 +37,4 @@ testpaths = ["tests"]
 
 [tool.py-lint]
 layout = "src"
+strict_types = true
